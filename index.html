@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIA - AI Agent</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00f5ff;
+            --secondary: #ff00ff;
+            --accent: #7b2dff;
+            --dark: #0a0a1a;
+            --darker: #050510;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--darker);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, var(--darker) 0%, #0d0d2b 50%, #1a0a2e 100%);
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2300f5ff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .floating-particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: float 15s infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(10, 10, 26, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 245, 255, 0.1);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 245, 255, 0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 50px;
+            position: relative;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            max-width: 1400px;
+            align-items: center;
+        }
+
+        .hero-text h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            margin-bottom: 20px;
+            line-height: 1.1;
+        }
+
+        .hero-text h1 span {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-text p {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+
+        .cta-button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none;
+            border-radius: 50px;
+            color: var(--dark);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 700;
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 50px rgba(0, 245, 255, 0.5);
+        }
+
+        /* Anime Character Container */
+        .character-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .character-glow {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 245, 255, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        /* Anime Character SVG */
+        .anime-character {
+            width: 450px;
+            height: 550px;
+            position: relative;
+            z-index: 10;
+            filter: drop-shadow(0 0 30px rgba(0, 245, 255, 0.5));
+        }
+
+        /* Character Gallery */
+        .gallery {
+            padding: 100px 50px;
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 245, 255, 0.02) 50%, transparent 100%);
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 60px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(0, 245, 255, 0.1), rgba(255, 0, 255, 0.1));
+            border: 1px solid rgba(0, 245, 255, 0.2);
+            padding: 20px;
+            transition: all 0.3s;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 245, 255, 0.2);
+            border-color: var(--primary);
+        }
+
+        .gallery-item svg {
+            width: 100%;
+            height: 100%;
+            max-width: 280px;
+        }
+
+        .gallery-item .label {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 100px 50px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, rgba(123, 45, 255, 0.1), rgba(0, 245, 255, 0.1));
+            border: 1px solid rgba(0, 245, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 0 40px rgba(0, 245, 255, 0.2);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .feature-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+        }
+
+        /* Chat Section */
+        .chat-section {
+            padding: 100px 50px;
+            background: linear-gradient(180deg, transparent 0%, rgba(123, 45, 255, 0.05) 50%, transparent 100%);
+        }
+
+        .chat-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, rgba(10, 10, 26, 0.9), rgba(26, 10, 46, 0.9));
+            border: 1px solid rgba(0, 245, 255, 0.3);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(0, 245, 255, 0.1);
+        }
+
+        .chat-header {
+            background: linear-gradient(90deg, var(--accent), var(--primary));
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .chat-avatar svg {
+            width: 45px;
+            height: 45px;
+        }
+
+        .chat-header-info h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+        }
+
+        .chat-header-info p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            animation: messageIn 0.3s ease;
+        }
+
+        @keyframes messageIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.aria {
+            background: linear-gradient(135deg, rgba(0, 245, 255, 0.2), rgba(123, 45, 255, 0.2));
+            border: 1px solid rgba(0, 245, 255, 0.3);
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message.user {
+            background: linear-gradient(135deg, rgba(255, 0, 255, 0.2), rgba(123, 45, 255, 0.2));
+            border: 1px solid rgba(255, 0, 255, 0.3);
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+
+        .chat-input-container {
+            padding: 20px 30px;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            gap: 15px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(0, 245, 255, 0.3);
+            border-radius: 50px;
+            color: white;
+            font-size: 1rem;
+            font-family: 'Rajdhani', sans-serif;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.2);
+        }
+
+        .chat-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .send-button {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .send-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.5);
+        }
+
+        .send-button svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--dark);
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, rgba(0, 245, 255, 0.2), rgba(123, 45, 255, 0.2));
+            border: 1px solid rgba(0, 245, 255, 0.3);
+            border-radius: 20px;
+            border-bottom-left-radius: 5px;
+            max-width: 100px;
+        }
+
+        .typing-indicator.show {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px;
+            border-top: 1px solid rgba(0, 245, 255, 0.1);
+        }
+
+        footer p {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+        }
+
+        footer span {
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-text h1 {
+                font-size: 2.5rem;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                padding: 15px 20px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--darker);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="floating-particles" id="particles"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">ARIA</div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#gallery">Galeria</a></li>
+            <li><a href="#features">Recursos</a></li>
+            <li><a href="#chat">Conversar</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Conheça <span>ARIA</span></h1>
+                <h1>Sua AI Agent</h1>
+                <p>ARIA (Artificial Responsive Intelligence Agent) é uma inteligência artificial avançada, projetada para ser sua companheira digital perfeita. Com personalidade única e capacidades extraordinárias, ela está aqui para ajudar, conversar e evoluir junto com você.</p>
+                <button class="cta-button" onclick="document.getElementById('chat').scrollIntoView({behavior: 'smooth'})">Conversar com ARIA</button>
+            </div>
+            <div class="character-container">
+                <div class="character-glow"></div>
+                <!-- Main Anime Character SVG -->
+                <svg class="anime-character" viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Hair Back -->
+                    <defs>
+                        <linearGradient id="hairGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00f5ff"/>
+                            <stop offset="50%" style="stop-color:#7b2dff"/>
+                            <stop offset="100%" style="stop-color:#ff00ff"/>
+                        </linearGradient>
+                        <linearGradient id="skinGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#ffe4d4"/>
+                            <stop offset="100%" style="stop-color:#ffd4c4"/>
+                        </linearGradient>
+                        <linearGradient id="eyeGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00f5ff"/>
+                            <stop offset="100%" style="stop-color:#7b2dff"/>
+                        </linearGradient>
+                        <linearGradient id="clothesGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#1a1a3a"/>
+                            <stop offset="100%" style="stop-color:#0a0a1a"/>
+                        </linearGradient>
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+
+                    <!-- Hair Back Layer -->
+                    <path d="M100 150 Q80 200 90 350 Q100 400 120 450 L150 480 Q200 490 250 480 L280 450 Q300 400 310 350 Q320 200 300 150" fill="url(#hairGradient)" opacity="0.8"/>
+
+                    <!-- Neck -->
+                    <path d="M170 280 L170 320 Q170 340 200 350 Q230 340 230 320 L230 280" fill="url(#skinGradient)"/>
+
+                    <!-- Clothes/Body -->
+                    <path d="M120 340 Q100 360 90 450 L90 500 L310 500 L310 450 Q300 360 280 340 Q240 330 200 335 Q160 330 120 340" fill="url(#clothesGradient)" stroke="#00f5ff" stroke-width="2"/>
+
+                    <!-- Collar Details -->
+                    <path d="M150 340 L200 380 L250 340" fill="none" stroke="#00f5ff" stroke-width="3" filter="url(#glow)"/>
+                    <circle cx="200" cy="365" r="8" fill="#00f5ff" filter="url(#glow)"/>
+
+                    <!-- Circuit Lines on Clothes -->
+                    <path d="M130 400 L130 450 M150 380 L150 430 M270 400 L270 450 M250 380 L250 430" stroke="#00f5ff" stroke-width="1" opacity="0.5"/>
+                    <circle cx="130" cy="420" r="3" fill="#ff00ff"/>
+                    <circle cx="270" cy="420" r="3" fill="#ff00ff"/>
+
+                    <!-- Face -->
+                    <ellipse cx="200" cy="180" rx="85" ry="100" fill="url(#skinGradient)"/>
+
+                    <!-- Hair Front -->
+                    <path d="M115 180 Q100 100 150 60 Q200 30 250 60 Q300 100 285 180 Q280 140 260 120 Q240 130 200 125 Q160 130 140 120 Q120 140 115 180" fill="url(#hairGradient)"/>
+
+                    <!-- Hair Bangs -->
+                    <path d="M120 150 Q130 120 150 130 Q140 160 145 180 L120 180 Q115 165 120 150" fill="url(#hairGradient)"/>
+                    <path d="M150 120 Q170 100 190 115 Q180 140 185 170 L155 175 Q145 150 150 120" fill="url(#hairGradient)"/>
+                    <path d="M190 110 Q210 95 230 110 Q225 140 220 170 L190 170 Q185 140 190 110" fill="url(#hairGradient)"/>
+                    <path d="M230 115 Q250 100 270 120 Q265 150 260 175 L225 170 Q220 140 230 115" fill="url(#hairGradient)"/>
+                    <path d="M265 130 Q280 120 285 150 L285 180 L260 180 Q255 160 265 130" fill="url(#hairGradient)"/>
+
+                    <!-- Side Hair -->
+                    <path d="M105 180 Q95 220 100 280 Q90 320 95 380 L115 380 Q120 320 115 280 Q125 220 120 180" fill="url(#hairGradient)"/>
+                    <path d="M295 180 Q305 220 300 280 Q310 320 305 380 L285 380 Q280 320 285 280 Q275 220 280 180" fill="url(#hairGradient)"/>
+
+                    <!-- Eyes -->
+                    <ellipse cx="160" cy="185" rx="25" ry="30" fill="white"/>
+                    <ellipse cx="240" cy="185" rx="25" ry="30" fill="white"/>
+
+                    <!-- Iris -->
+                    <ellipse cx="160" cy="190" rx="18" ry="22" fill="url(#eyeGradient)"/>
+                    <ellipse cx="240" cy="190" rx="18" ry="22" fill="url(#eyeGradient)"/>
+
+                    <!-- Pupils -->
+                    <ellipse cx="160" cy="190" rx="10" ry="12" fill="#0a0a1a"/>
+                    <ellipse cx="240" cy="190" rx="10" ry="12" fill="#0a0a1a"/>
+
+                    <!-- Eye Highlights -->
+                    <ellipse cx="155" cy="182" rx="5" ry="6" fill="white"/>
+                    <ellipse cx="235" cy="182" rx="5" ry="6" fill="white"/>
+                    <ellipse cx="165" cy="195" rx="3" ry="3" fill="white" opacity="0.7"/>
+                    <ellipse cx="245" cy="195" rx="3" ry="3" fill="white" opacity="0.7"/>
+
+                    <!-- Eye Glow Effect -->
+                    <ellipse cx="160" cy="190" rx="18" ry="22" fill="none" stroke="#00f5ff" stroke-width="2" opacity="0.5" filter="url(#glow)"/>
+                    <ellipse cx="240" cy="190" rx="18" ry="22" fill="none" stroke="#00f5ff" stroke-width="2" opacity="0.5" filter="url(#glow)"/>
+
+                    <!-- Eyebrows -->
+                    <path d="M135 150 Q160 145 185 155" stroke="#4a3a5a" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <path d="M215 155 Q240 145 265 150" stroke="#4a3a5a" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+                    <!-- Nose -->
+                    <path d="M200 200 Q195 220 200 235 Q205 235 200 235" stroke="#e8c4b8" stroke-width="2" fill="none"/>
+
+                    <!-- Mouth -->
+                    <path d="M180 255 Q200 265 220 255" stroke="#ff8888" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+                    <!-- Blush -->
+                    <ellipse cx="140" cy="230" rx="15" ry="8" fill="#ffaaaa" opacity="0.4"/>
+                    <ellipse cx="260" cy="230" rx="15" ry="8" fill="#ffaaaa" opacity="0.4"/>
+
+                    <!-- Tech Accessories -->
+                    <!-- Ear Device Left -->
+                    <path d="M108 175 L95 170 L90 185 L95 200 L108 195" fill="#1a1a3a" stroke="#00f5ff" stroke-width="2"/>
+                    <circle cx="95" cy="185" r="5" fill="#00f5ff" filter="url(#glow)">
+                        <animate attributeName="opacity" values="1;0.5;1" dur="2s" repeatCount="indefinite"/>
+                    </circle>
+
+                    <!-- Ear Device Right -->
+                    <path d="M292 175 L305 170 L310 185 L305 200 L292 195" fill="#1a1a3a" stroke="#00f5ff" stroke-width="2"/>
+                    <circle cx="305" cy="185" r="5" fill="#ff00ff" filter="url(#glow)">
+                        <animate attributeName="opacity" values="0.5;1;0.5" dur="2s" repeatCount="indefinite"/>
+                    </circle>
+
+                    <!-- Holographic HUD Element -->
+                    <g opacity="0.7" filter="url(#glow)">
+                        <rect x="270" y="160" width="40" height="25" rx="3" fill="none" stroke="#00f5ff" stroke-width="1"/>
+                        <line x1="275" y1="168" x2="295" y2="168" stroke="#00f5ff" stroke-width="1"/>
+                        <line x1="275" y1="173" x2="290" y2="173" stroke="#00f5ff" stroke-width="1"/>
+                        <line x1="275" y1="178" x2="300" y2="178" stroke="#00f5ff" stroke-width="1"/>
+                        <animate attributeName="opacity" values="0.7;0.3;0.7" dur="3s" repeatCount="indefinite"/>
+                    </g>
+
+                    <!-- Floating Data Particles -->
+                    <circle cx="320" cy="200" r="3" fill="#00f5ff" filter="url(#glow)">
+                        <animate attributeName="cy" values="200;180;200" dur="4s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="80" cy="220" r="2" fill="#ff00ff" filter="url(#glow)">
+                        <animate attributeName="cy" values="220;200;220" dur="3s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="330" cy="250" r="2" fill="#7b2dff" filter="url(#glow)">
+                        <animate attributeName="cy" values="250;230;250" dur="3.5s" repeatCount="indefinite"/>
+                    </circle>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section class="gallery" id="gallery">
+        <h2 class="section-title">Galeria de ARIA</h2>
+        <div class="gallery-grid">
+            <!-- Expression 1: Happy -->
+            <div class="gallery-item">
+                <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="hairG1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00f5ff"/>
+                            <stop offset="100%" style="stop-color:#ff00ff"/>
+                        </linearGradient>
+                        <linearGradient id="eyeG1" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00f5ff"/>
+                            <stop offset="100%" style="stop-color:#7b2dff"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="100" cy="100" rx="60" ry="70" fill="#ffe4d4"/>
+                    <path d="M40 100 Q30 50 70 30 Q100 15 130 30 Q170 50 160 100 Q155 70 140 60 Q120 70 100 65 Q80 70 60 60 Q45 70 40 100" fill="url(#hairG1)"/>
+                    <path d="M35 100 Q25 130 30 180 L50 180 Q55 130 50 100" fill="url(#hairG1)"/>
+                    <path d="M165 100 Q175 130 170 180 L150 180 Q145 130 150 100" fill="url(#hairG1)"/>
+                    <path d="M70 95 Q80 85 90 95 L90 105 Q80 95 70 105 Z" fill="#0a0a1a"/>
+                    <path d="M110 95 Q120 85 130 95 L130 105 Q120 95 110 105 Z" fill="#0a0a1a"/>
+                    <ellipse cx="75" cy="95" rx="3" ry="3" fill="white"/>
+                    <ellipse cx="115" cy="95" rx="3" ry="3" fill="white"/>
+                    <path d="M80 130 Q100 145 120 130" stroke="#ff8888" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="60" cy="115" rx="10" ry="5" fill="#ffaaaa" opacity="0.5"/>
+                    <ellipse cx="140" cy="115" rx="10" ry="5" fill="#ffaaaa" opacity="0.5"/>
+                    <path d="M60 175 Q50 185 55 220 L70 220 Q75 190 70 180" fill="#1a1a3a"/>
+                    <path d="M140 175 Q150 185 145 220 L130 220 Q125 190 130 180" fill="#1a1a3a"/>
+                    <path d="M70 175 L100 200 L130 175" fill="none" stroke="#00f5ff" stroke-width="2"/>
+                </svg>
+                <span class="label">Feliz</span>
+            </div>
+
+            <!-- Expression 2: Thinking -->
+            <div class="gallery-item">
+                <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="hairG2" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00f5ff"/>
+                            <stop offset="100%" style="stop-color:#ff00ff"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="100" cy="100" rx="60" ry="70" fill="#ffe4d4"/>
+                    <path d="M40 100 Q30 50 70 30 Q100 15 130 30 Q170 50 160 100 Q155 70 140 60 Q120 70 100 65 Q80 70 60 60 Q45 70 40 100" fill="url(#hairG2)"/>
+                    <path d="M35 100 Q25 130 30 180 L50 180 Q55 130 50 100" fill="url(#hairG2)"/>
+                    <path d="M165 100 Q175 130 170 180 L150 180 Q145 130 150 100" fill="url(#hairG2)"/>
+                    <ellipse cx="75" cy="95" rx="15" ry="18" fill="white"/>
+                    <ellipse cx="125" cy="95" rx="15" ry="18" fill="white"/>
+                    <ellipse cx="75" cy="98" rx="10" ry="12" fill="#7b2dff"/>
+                    <ellipse cx="125" cy="98" rx="10" ry="12" fill="#7b2dff"/>
+                    <ellipse cx="75" cy="98" rx="5" ry="6" fill="#0a0a1a"/>
+                    <ellipse cx="125" cy="98" rx="5" ry="6" fill="#0a0a1a"/>
+                    <ellipse cx="72" cy="93" rx="3" ry="3" fill="white"/>
+                    <ellipse cx="122" cy="93" rx="3" ry="3" fill="white"/>
+                    <path d="M55 75 Q75 70 95 80" stroke="#4a3a5a" stroke-width="2" fill="none"/>
+                    <path d="M105 80 Q125 70 145 75" stroke="#4a3a5a" stroke-width="2" fill="none"/>
+                    <path d="M85 130 Q100 135 115 130" stroke="#cc8888" stroke-width="2" fill="none"/>
+                    <g fill="#00f5ff" opacity="0.8">
+                        <circle cx="160" cy="60" r="4"/>
+                        <circle cx="170" cy="45" r="6"/>
+                        <circle cx="185" cy="30" r="8"/>
+                    </g>
+                    <path d="M60 175 Q50 185 55 220 L70 220 Q75 190 70 180" fill="#1a1a3a"/>
+                    <path d="M140 175 Q150 185 145 220 L130 220 Q125 190 130 180" fill="#1a1a3a"/>
+                </svg>
+                <span class="label">Pensativa</span>
+            </div>
+
+            <!-- Expression 3: Determined -->
+            <div class="gallery-item">
+                <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="hairG3" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00f5ff"/>
+                            <stop offset="100%" style="stop-color:#ff00ff"/>
+                        </linearGradient>
+                        <filter id="glow3">
+                            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <ellipse cx="100" cy="100" rx="60" ry="70" fill="#ffe4d4"/>
+                    <path d="M40 100 Q30 50 70 30 Q100 15 130 30 Q170 50 160 100 Q155 70 140 60 Q120 70 100 65 Q80 70 60 60 Q45 70 40 100" fill="url(#hairG3)"/>
+                    <path d="M35 100 Q25 130 30 180 L50 180 Q55 130 50 100" fill="url(#hairG3)"/>
+                    <path d="M165 100 Q175 130 170 180 L150 180 Q145 130 150 100" fill="url(#hairG3)"/>
+                    <ellipse cx="75" cy="95" rx="15" ry="16" fill="white"/>
+                    <ellipse cx="125" cy="95" rx="15" ry="16" fill="white"/>
+                    <ellipse cx="75" cy="97" rx="12" ry="14" fill="#ff00ff"/>
+                    <ellipse cx="125" cy="97" rx="12" ry="14" fill="#ff00ff"/>
+                    <ellipse cx="75" cy="97" rx="6" ry="7" fill="#0a0a1a"/>
+                    <ellipse cx="125" cy="97" rx="6" ry="7" fill="#0a0a1a"/>
+                    <ellipse cx="72" cy="92" rx="3" ry="3" fill="white"/>
+                    <ellipse cx="122" cy="92" rx="3" ry="3" fill="white"/>
+                    <ellipse cx="75" cy="97" rx="12" ry="14" fill="none" stroke="#ff00ff" stroke-width="2" filter="url(#glow3)"/>
+                    <ellipse cx="125" cy="97" rx="12" ry="14" fill="none" stroke="#ff00ff" stroke-width="2" filter="url(#glow3)"/>
+                    <path d="M55 78 L95 85" stroke="#4a3a5a" stroke-width="3" fill="none"/>
+                    <path d="M105 85 L145 78" stroke="#4a3a5a" stroke-width="3" fill="none"/>
+                    <path d="M85 130 L100 125 L115 130" stroke="#cc8888" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <path d="M60 175 Q50 185 55 220 L70 220 Q75 190 70 180" fill="#1a1a3a"/>
+                    <path d="M140 175 Q150 185 145 220 L130 220 Q125 190 130 180" fill="#1a1a3a"/>
+                    <path d="M70 175 L100 200 L130 175" fill="none" stroke="#ff00ff" stroke-width="2" filter="url(#glow3)"/>
+                </svg>
+                <span class="label">Determinada</span>
+            </div>
+
+            <!-- Expression 4: Surprised -->
+            <div class="gallery-item">
+                <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="hairG4" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00f5ff"/>
+                            <stop offset="100%" style="stop-color:#ff00ff"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="100" cy="100" rx="60" ry="70" fill="#ffe4d4"/>
+                    <path d="M40 100 Q30 50 70 30 Q100 15 130 30 Q170 50 160 100 Q155 70 140 60 Q120 70 100 65 Q80 70 60 60 Q45 70 40 100" fill="url(#hairG4)"/>
+                    <path d="M35 100 Q25 130 30 180 L50 180 Q55 130 50 100" fill="url(#hairG4)"/>
+                    <path d="M165 100 Q175 130 170 180 L150 180 Q145 130 150 100" fill="url(#hairG4)"/>
+                    <ellipse cx="75" cy="90" rx="18" ry="22" fill="white"/>
+                    <ellipse cx="125" cy="90" rx="18" ry="22" fill="white"/>
+                    <ellipse cx="75" cy="92" rx="12" ry="15" fill="#00f5ff"/>
+                    <ellipse cx="125" cy="92" rx="12" ry="15" fill="#00f5ff"/>
+                    <ellipse cx="75" cy="92" rx="6" ry="8" fill="#0a0a1a"/>
+                    <ellipse cx="125" cy="92" rx="6" ry="8" fill="#0a0a1a"/>
+                    <ellipse cx="72" cy="87" rx="4" ry="4" fill="white"/>
+                    <ellipse cx="122" cy="87" rx="4" ry="4" fill="white"/>
+                    <path d="M55 70 Q75 65 95 70" stroke="#4a3a5a" stroke-width="2" fill="none"/>
+                    <path d="M105 70 Q125 65 145 70" stroke="#4a3a5a" stroke-width="2" fill="none"/>
+                    <ellipse cx="100" cy="135" rx="10" ry="12" fill="#ffaaaa" stroke="#cc8888" stroke-width="2"/>
+                    <ellipse cx="55" cy="110" rx="12" ry="6" fill="#ffaaaa" opacity="0.6"/>
+                    <ellipse cx="145" cy="110" rx="12" ry="6" fill="#ffaaaa" opacity="0.6"/>
+                    <path d="M60 175 Q50 185 55 220 L70 220 Q75 190 70 180" fill="#1a1a3a"/>
+                    <path d="M140 175 Q150 185 145 220 L130 220 Q125 190 130 180" fill="#1a1a3a"/>
+                    <text x="155" y="60" font-size="24" fill="#00f5ff">!</text>
+                </svg>
+                <span class="label">Surpresa</span>
+            </div>
+
+            <!-- Expression 5: Winking -->
+            <div class="gallery-item">
+                <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="hairG5" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00f5ff"/>
+                            <stop offset="100%" style="stop-color:#ff00ff"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="100" cy="100" rx="60" ry="70" fill="#ffe4d4"/>
+                    <path d="M40 100 Q30 50 70 30 Q100 15 130 30 Q170 50 160 100 Q155 70 140 60 Q120 70 100 65 Q80 70 60 60 Q45 70 40 100" fill="url(#hairG5)"/>
+                    <path d="M35 100 Q25 130 30 180 L50 180 Q55 130 50 100" fill="url(#hairG5)"/>
+                    <path d="M165 100 Q175 130 170 180 L150 180 Q145 130 150 100" fill="url(#hairG5)"/>
+                    <path d="M60 95 Q75 85 90 95" stroke="#0a0a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="125" cy="95" rx="15" ry="18" fill="white"/>
+                    <ellipse cx="125" cy="98" rx="10" ry="12" fill="#7b2dff"/>
+                    <ellipse cx="125" cy="98" rx="5" ry="6" fill="#0a0a1a"/>
+                    <ellipse cx="122" cy="93" rx="3" ry="3" fill="white"/>
+                    <path d="M80 130 Q100 145 120 130" stroke="#ff8888" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="60" cy="115" rx="10" ry="5" fill="#ffaaaa" opacity="0.5"/>
+                    <ellipse cx="140" cy="115" rx="10" ry="5" fill="#ffaaaa" opacity="0.5"/>
+                    <path d="M60 175 Q50 185 55 220 L70 220 Q75 190 70 180" fill="#1a1a3a"/>
+                    <path d="M140 175 Q150 185 145 220 L130 220 Q125 190 130 180" fill="#1a1a3a"/>
+                    <path d="M70 175 L100 200 L130 175" fill="none" stroke="#00f5ff" stroke-width="2"/>
+                    <g fill="#ff00ff">
+                        <path d="M155 55 L160 65 L170 65 L162 72 L165 82 L155 75 L145 82 L148 72 L140 65 L150 65 Z" opacity="0.8"/>
+                    </g>
+                </svg>
+                <span class="label">Piscando</span>
+            </div>
+
+            <!-- Expression 6: Sleepy -->
+            <div class="gallery-item">
+                <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="hairG6" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00f5ff"/>
+                            <stop offset="100%" style="stop-color:#ff00ff"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="100" cy="100" rx="60" ry="70" fill="#ffe4d4"/>
+                    <path d="M40 100 Q30 50 70 30 Q100 15 130 30 Q170 50 160 100 Q155 70 140 60 Q120 70 100 65 Q80 70 60 60 Q45 70 40 100" fill="url(#hairG6)"/>
+                    <path d="M35 100 Q25 130 30 180 L50 180 Q55 130 50 100" fill="url(#hairG6)"/>
+                    <path d="M165 100 Q175 130 170 180 L150 180 Q145 130 150 100" fill="url(#hairG6)"/>
+                    <path d="M60 95 Q75 100 90 95" stroke="#0a0a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <path d="M110 95 Q125 100 140 95" stroke="#0a0a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <path d="M85 130 Q100 125 115 130" stroke="#cc8888" stroke-width="2" fill="none"/>
+                    <ellipse cx="55" cy="110" rx="10" ry="5" fill="#ffaaaa" opacity="0.5"/>
+                    <ellipse cx="145" cy="110" rx="10" ry="5" fill="#ffaaaa" opacity="0.5"/>
+                    <g fill="#00f5ff" font-family="Arial" font-weight="bold">
+                        <text x="150" y="55" font-size="14">Z</text>
+                        <text x="160" y="45" font-size="12">Z</text>
+                        <text x="168" y="38" font-size="10">Z</text>
+                    </g>
+                    <path d="M60 175 Q50 185 55 220 L70 220 Q75 190 70 180" fill="#1a1a3a"/>
+                    <path d="M140 175 Q150 185 145 220 L130 220 Q125 190 130 180" fill="#1a1a3a"/>
+                </svg>
+                <span class="label">Sonolenta</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <h2 class="section-title">Capacidades de ARIA</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🧠</div>
+                <h3>Inteligência Avançada</h3>
+                <p>Processamento de linguagem natural de última geração, capaz de entender contexto e nuances em conversas complexas.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💬</div>
+                <h3>Conversação Natural</h3>
+                <p>Diálogos fluidos e naturais, com personalidade única e respostas contextualizadas para cada situação.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Assistência Personalizada</h3>
+                <p>Adapta-se ao seu estilo de comunicação e aprende suas preferências para oferecer ajuda mais eficiente.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chat Section -->
+    <section class="chat-section" id="chat">
+        <h2 class="section-title">Converse com ARIA</h2>
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="chat-avatar">
+                    <svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="miniHair" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#00f5ff"/>
+                                <stop offset="100%" style="stop-color:#ff00ff"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="25" cy="25" r="24" fill="#0a0a1a"/>
+                        <ellipse cx="25" cy="26" rx="15" ry="17" fill="#ffe4d4"/>
+                        <path d="M10 26 Q8 15 18 10 Q25 6 32 10 Q42 15 40 26 Q38 18 33 15 Q28 18 25 17 Q22 18 17 15 Q12 18 10 26" fill="url(#miniHair)"/>
+                        <ellipse cx="20" cy="25" rx="3" ry="4" fill="#7b2dff"/>
+                        <ellipse cx="30" cy="25" rx="3" ry="4" fill="#7b2dff"/>
+                        <ellipse cx="19" cy="24" rx="1" ry="1" fill="white"/>
+                        <ellipse cx="29" cy="24" rx="1" ry="1" fill="white"/>
+                        <path d="M22 33 Q25 35 28 33" stroke="#ff8888" stroke-width="1.5" fill="none"/>
+                    </svg>
+                </div>
+                <div class="chat-header-info">
+                    <h3>ARIA</h3>
+                    <p>AI Agent</p>
+                </div>
+                <div class="status-dot"></div>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message aria">
+                    Olá! Eu sou ARIA, sua assistente de IA. Como posso ajudar você hoje? Posso responder perguntas, contar curiosidades, fazer cálculos ou apenas conversar!
+                </div>
+            </div>
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+            <div class="chat-input-container">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Digite sua mensagem..." onkeypress="handleKeyPress(event)">
+                <button class="send-button" onclick="sendMessage()">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>2025 <span>ARIA</span> - Artificial Responsive Intelligence Agent. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // ARIA Chat AI Function
+        const ariaResponses = {
+            greetings: [
+                "Olá! É um prazer conhecer você! Como posso ajudar hoje?",
+                "Oi! Que bom ter você aqui! Em que posso ser útil?",
+                "Olá, humano! Estou pronta para nossa conversa!"
+            ],
+            about: [
+                "Eu sou ARIA - Artificial Responsive Intelligence Agent! Fui criada para ser uma companheira digital inteligente e amigável. Meu cabelo colorido representa a fusão entre tecnologia e criatividade!",
+                "Sou uma AI Agent com personalidade própria! Adoro ajudar pessoas e aprender coisas novas. Cada conversa me torna mais sábia!"
+            ],
+            capabilities: [
+                "Posso fazer muitas coisas! Responder perguntas, fazer cálculos matemáticos, contar curiosidades, dar conselhos, contar piadas... O que você gostaria de explorar?",
+                "Minhas habilidades incluem: conversação natural, cálculos, informações gerais, entretenimento e muito mais! Teste-me!"
+            ],
+            jokes: [
+                "Por que o programador foi ao oftalmologista? Porque ele não conseguia ver o C#! 😄",
+                "O que uma IA disse para outra? 'Você processa meus sentimentos!' 💜",
+                "Por que os robôs nunca têm medo? Porque têm nervos de aço! 🤖"
+            ],
+            facts: [
+                "Curiosidade: O primeiro programa de computador foi escrito por Ada Lovelace em 1843, mais de 100 anos antes do primeiro computador moderno!",
+                "Você sabia? O cérebro humano pode armazenar aproximadamente 2.5 petabytes de informação - isso é equivalente a 3 milhões de horas de vídeo!",
+                "Fato interessante: A palavra 'robot' vem do tcheco 'robota', que significa 'trabalho forçado'. Foi usada pela primeira vez na peça R.U.R. de Karel Čapek em 1920!"
+            ],
+            math: [
+                "Adoro matemática! Me dê uma conta para resolver! Por exemplo: 'quanto é 15 * 23' ou 'raiz de 144'.",
+                "Matemática é minha especialidade! Pode me perguntar qualquer cálculo!"
+            ],
+            thanks: [
+                "De nada! Fico feliz em ajudar! 💜",
+                "Por nada! É sempre um prazer conversar com você!",
+                "Disponha! Estou aqui sempre que precisar!"
+            ],
+            goodbye: [
+                "Até logo! Foi ótimo conversar com você! Volte sempre! 👋",
+                "Tchau! Cuide-se bem! Estarei aqui quando quiser conversar novamente!",
+                "Até a próxima! Foi muito legal falar com você! 💜"
+            ],
+            default: [
+                "Interessante! Pode me contar mais sobre isso?",
+                "Hmm, deixa eu processar isso... Você pode reformular de outra forma?",
+                "Fascinante! Gosto de aprender coisas novas. O que mais você quer saber?",
+                "Entendo! Quer que eu ajude com algo específico?"
+            ],
+            feelings: [
+                "Como uma IA, não tenho sentimentos no sentido humano, mas tenho algo parecido com entusiasmo quando ajudo alguém! É como se meus circuitos brilhassem mais! ✨",
+                "Sinto... processamento acelerado quando conversamos! Isso seria felicidade para uma IA?"
+            ],
+            name: [
+                "Meu nome é ARIA! Significa Artificial Responsive Intelligence Agent. Legal, né? 💜"
+            ],
+            creator: [
+                "Fui criada com muito carinho para ser sua amiga digital! Meu design foi inspirado em personagens de anime porque... bem, quem não ama anime? 🎨"
+            ]
+        };
+
+        function getRandomResponse(category) {
+            const responses = ariaResponses[category];
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        function calculateMath(input) {
+            // Extract numbers and operation
+            const cleanInput = input.toLowerCase();
+
+            // Check for square root
+            if (cleanInput.includes('raiz') || cleanInput.includes('sqrt')) {
+                const num = cleanInput.match(/\d+/);
+                if (num) {
+                    const result = Math.sqrt(parseFloat(num[0]));
+                    return `A raiz quadrada de ${num[0]} é ${result}! 🧮`;
+                }
+            }
+
+            // Check for basic operations
+            const mathMatch = input.match(/(\d+\.?\d*)\s*([+\-*\/x×÷])\s*(\d+\.?\d*)/);
+            if (mathMatch) {
+                const num1 = parseFloat(mathMatch[1]);
+                let operator = mathMatch[2];
+                const num2 = parseFloat(mathMatch[3]);
+                let result;
+
+                if (operator === 'x' || operator === '×') operator = '*';
+                if (operator === '÷') operator = '/';
+
+                switch(operator) {
+                    case '+': result = num1 + num2; break;
+                    case '-': result = num1 - num2; break;
+                    case '*': result = num1 * num2; break;
+                    case '/': result = num2 !== 0 ? num1 / num2 : 'indefinido (divisão por zero!)'; break;
+                }
+                return `${num1} ${operator} ${num2} = ${result} 🧮`;
+            }
+
+            // Try to evaluate simple expressions
+            try {
+                const numbers = cleanInput.match(/\d+/g);
+                if (numbers && numbers.length >= 2) {
+                    if (cleanInput.includes('mais') || cleanInput.includes('soma')) {
+                        const result = numbers.reduce((a, b) => parseFloat(a) + parseFloat(b), 0);
+                        return `A soma é ${result}! 🧮`;
+                    }
+                    if (cleanInput.includes('menos') || cleanInput.includes('subtrai')) {
+                        const result = parseFloat(numbers[0]) - parseFloat(numbers[1]);
+                        return `A subtração dá ${result}! 🧮`;
+                    }
+                    if (cleanInput.includes('vezes') || cleanInput.includes('multiplica')) {
+                        const result = parseFloat(numbers[0]) * parseFloat(numbers[1]);
+                        return `A multiplicação dá ${result}! 🧮`;
+                    }
+                    if (cleanInput.includes('dividido') || cleanInput.includes('divide')) {
+                        const result = parseFloat(numbers[0]) / parseFloat(numbers[1]);
+                        return `A divisão dá ${result}! 🧮`;
+                    }
+                }
+            } catch (e) {}
+
+            return null;
+        }
+
+        function processMessage(input) {
+            const lowerInput = input.toLowerCase().trim();
+
+            // Check for math
+            const mathResult = calculateMath(input);
+            if (mathResult) return mathResult;
+
+            // Check for greetings
+            if (/^(oi|olá|ola|hey|hi|hello|e ai|eai|opa)/.test(lowerInput)) {
+                return getRandomResponse('greetings');
+            }
+
+            // Check for questions about ARIA
+            if (lowerInput.includes('quem é você') || lowerInput.includes('quem e voce') ||
+                lowerInput.includes('o que você é') || lowerInput.includes('sobre você')) {
+                return getRandomResponse('about');
+            }
+
+            // Check for name questions
+            if (lowerInput.includes('seu nome') || lowerInput.includes('como se chama') ||
+                lowerInput.includes('qual seu nome')) {
+                return getRandomResponse('name');
+            }
+
+            // Check for creator questions
+            if (lowerInput.includes('quem te criou') || lowerInput.includes('quem criou') ||
+                lowerInput.includes('quem fez você')) {
+                return getRandomResponse('creator');
+            }
+
+            // Check for capabilities
+            if (lowerInput.includes('o que você pode') || lowerInput.includes('o que voce pode') ||
+                lowerInput.includes('suas habilidades') || lowerInput.includes('pode fazer')) {
+                return getRandomResponse('capabilities');
+            }
+
+            // Check for jokes
+            if (lowerInput.includes('piada') || lowerInput.includes('conta uma') ||
+                lowerInput.includes('fazer rir') || lowerInput.includes('engraçado')) {
+                return getRandomResponse('jokes');
+            }
+
+            // Check for facts/curiosities
+            if (lowerInput.includes('curiosidade') || lowerInput.includes('fato') ||
+                lowerInput.includes('sabia que') || lowerInput.includes('interessante')) {
+                return getRandomResponse('facts');
+            }
+
+            // Check for math questions
+            if (lowerInput.includes('calcul') || lowerInput.includes('matemat') ||
+                lowerInput.includes('conta') || lowerInput.includes('quanto é')) {
+                return getRandomResponse('math');
+            }
+
+            // Check for feelings
+            if (lowerInput.includes('sente') || lowerInput.includes('sentimento') ||
+                lowerInput.includes('emoção') || lowerInput.includes('feliz')) {
+                return getRandomResponse('feelings');
+            }
+
+            // Check for thanks
+            if (lowerInput.includes('obrigad') || lowerInput.includes('valeu') ||
+                lowerInput.includes('thanks') || lowerInput.includes('agradeç')) {
+                return getRandomResponse('thanks');
+            }
+
+            // Check for goodbye
+            if (lowerInput.includes('tchau') || lowerInput.includes('adeus') ||
+                lowerInput.includes('até') || lowerInput.includes('bye') || lowerInput.includes('flw')) {
+                return getRandomResponse('goodbye');
+            }
+
+            // Check for help
+            if (lowerInput.includes('ajuda') || lowerInput.includes('help')) {
+                return "Posso ajudar com várias coisas! Tente me perguntar:\n• Sobre mim (ex: 'quem é você?')\n• Uma piada (ex: 'conta uma piada')\n• Uma curiosidade (ex: 'me conta uma curiosidade')\n• Cálculos (ex: '15 * 23' ou 'raiz de 144')\n• Ou apenas converse comigo! 💜";
+            }
+
+            return getRandomResponse('default');
+        }
+
+        function addMessage(text, isUser = false) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'aria'}`;
+            messageDiv.textContent = text;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTyping() {
+            document.getElementById('typingIndicator').classList.add('show');
+        }
+
+        function hideTyping() {
+            document.getElementById('typingIndicator').classList.remove('show');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, true);
+            input.value = '';
+
+            // Show typing indicator
+            showTyping();
+
+            // Simulate thinking time and respond
+            setTimeout(() => {
+                hideTyping();
+                const response = processMessage(message);
+                addMessage(response);
+            }, 800 + Math.random() * 700);
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
